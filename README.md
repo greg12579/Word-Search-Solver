@@ -1,62 +1,100 @@
+# Puzzle Solver
 
-# Word Search Solver - wsvision 
+Solve word search and crossword puzzles from images. Send in a photo of a puzzle, get back a clean, pixel-perfect answer key.
 
-A word-recognition application written in Python that identifies and displays solutions for 
-any image of a word search puzzle. Used with OpenCV and PyTesseract.
+Built for use with [Claude Code](https://claude.ai/claude-code) — you paste an image, Claude reads and solves it, then runs a script to render the answer.
 
-## Demonstrations
+## What It Does
 
-### Opening image of word search puzzle 
+### Word Search Solver
 
-![Word Highlighter](/src/media/open_and_scan_2_v2_0_1.gif?raw=true "Word Highlighter")
-
-### Displaying scanned words
-
-![Word Highlighter](/src/media/word_display_2_v2_0_1.gif?raw=true "Word Highlighter")
-
-GIF capture by https://gifcap.dev/
-
-
-## Authors
-
-- [@seancfong](https://www.github.com/seancfong)
-
-# Getting Started
-To try this out for yourself, please refer to the following installation guide:
-
-## 1. Clone the repository
-Start by entering the following command:
+Takes a word search image and produces an answer key with colored ellipses around each found word.
 
 ```bash
-git clone https://github.com/seancfong/Word-Search-Solver.git
+# Fully automatic (clean/digital images)
+python src/solve_wordsearch.py --image puzzle.jpg
+
+# With manual word list
+python src/solve_wordsearch.py --image puzzle.jpg --words "APPLE,BANANA,CHERRY"
+
+# Full manual mode (for photos where OCR struggles)
+python src/solve_wordsearch.py \
+  --image puzzle.jpg \
+  --grid '[["A","P","P","L","E"],["B","A","N","A","N"]]' \
+  --words "APPLE,BANANA" \
+  --output solved.png
 ```
 
-Then in a command line terminal, navigate to the root directory of the repository and start the Python virtual environment:
+**Auto mode:** OCR detects the letter grid and word bank automatically. Works well on clean/printed images.
+
+**Manual mode:** You provide the grid as JSON. Best for phone photos where OCR is unreliable.
+
+The output is a clean rendered image (not an overlay on the original photo), so circles are always pixel-perfect.
+
+### Crossword Solver
+
+Takes a solved crossword grid and renders a filled-in answer key.
 
 ```bash
-/virtual_env/Scripts/activate.bat  # command line
-/virtual_env/Scripts/Activate.ps1  # powershell
+python src/solve_crossword.py \
+  --grid '[["C","A","T","#"],["#","#","O","#"],["#","#","P","#"]]' \
+  --numbers '{"1":[0,0],"2":[0,2]}' \
+  --title "My Crossword - Answer Key" \
+  --output answer.png
 ```
 
-## 2. Install required dependencies
-With the virtual environment activated, install the packages listed in ```requirements.txt```.
+`"#"` marks black cells. Clue numbers are placed in the top-left corner of their cells.
+
+### Claude Code Workflow
+
+The intended workflow with Claude Code:
+
+1. Paste or attach a puzzle image
+2. Claude reads the image visually and extracts the grid/clues
+3. Claude solves the puzzle (word search algorithm or crossword clue answering)
+4. Claude runs the renderer script
+5. You get back a clean answer key image
+
+For word searches, the solve + render takes about 2 seconds. The main time cost is Claude reading the image.
+
+## Setup
+
+### 1. Clone and install
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/greg12579/Word-Search-Solver.git
+cd Word-Search-Solver
+pip install numpy opencv-python Pillow pytesseract
 ```
 
-## 3. Install Tesseract
-This application relies on Google's Tesseract OCR to scan and process text from images. You can read more about the installation guide [here](https://tesseract-ocr.github.io/tessdoc/Installation.html).
+### 2. Install Tesseract OCR
 
-Note that this application is intended to be used with English training data. The tesseract directory should also be located in ```C:\Program Files\Tesseract-OCR\```.
+Required for auto-detect mode (not needed for manual mode).
 
-## 4. Enjoy!
-You should now be able to run the program with the following command in ```/src```.
+- **Windows:** Download from [UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki). Install to `C:\Program Files\Tesseract-OCR\`.
+- **macOS:** `brew install tesseract`
+- **Linux:** `sudo apt install tesseract-ocr`
+
+### 3. Run
 
 ```bash
+cd src
+python solve_wordsearch.py --image your_puzzle.jpg
+python solve_crossword.py --grid '[...]' --numbers '{...}' --output answer.png
+```
+
+## Original GUI
+
+The original GUI application by [@seancfong](https://github.com/seancfong) is still available:
+
+```bash
+cd src
 python main.py
 ```
 
-## Badges
+This opens a Tkinter window where you can load an image, select the puzzle and word bank areas, and see solutions highlighted on a canvas.
 
-Add badges from somewhere like: [shields.io](https://shields.io/)
+## Credits
+
+- Original Word-Search-Solver by [@seancfong](https://github.com/seancfong)
+- CLI solvers and answer key rendering by Claude Code
